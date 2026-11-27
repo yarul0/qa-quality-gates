@@ -1,5 +1,5 @@
 services:
-  app:
+  portal:
     build:
       context: .
       dockerfile: Dockerfile.app
@@ -23,10 +23,10 @@ services:
       context: .
       dockerfile: Dockerfile.tests
     depends_on:
-      app:
+      portal:
         condition: service_healthy
     environment:
-      BASE_URL: http://app:3100
+      BASE_URL: http://portal:3100
       SKIP_WEBSERVER: "1"
       CI: "1"
     command: ["npm", "test"]

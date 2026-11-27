@@ -1,0 +1,48 @@
+{
+  "name": "qa-quality-gates",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript QA framework with static quality gates, requirement traceability, AI-assisted QA skills, Allure reporting, and Dockerized CI.",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start:app": "node demo-app/server.mjs",
+    "test": "playwright test",
+    "test:ui": "playwright test --project=ui",
+    "test:api": "playwright test --project=api",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint tests/ pages/ actions/ helpers/ reporters/ scripts/ playwright.config.ts global-setup.ts --max-warnings 0",
+    "format": "prettier --check tests/ pages/ actions/ helpers/ reporters/ scripts/ demo-app/ playwright.config.ts global-setup.ts eslint.config.mjs",
+    "format:fix": "prettier --write tests/ pages/ actions/ helpers/ reporters/ scripts/ demo-app/ playwright.config.ts global-setup.ts eslint.config.mjs",
+    "lint:anchors": "python3 scripts/anchor-lint.py",
+    "lint:quarantine": "tsx scripts/check-quarantine.ts",
+    "lint:retries": "tsx scripts/check-retries.ts",
+    "lint:all": "npm run typecheck && npm run lint && npm run format && npm run lint:anchors && npm run lint:quarantine && npm run lint:retries",
+    "coverage": "python3 scripts/coverage-report.py",
+    "detect:flaky": "tsx scripts/analyze-flaky.ts",
+    "check:control-plane": "bash scripts/check-control-plane.sh"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "qa-automation",
+    "quality-gates",
+    "traceability",
+    "allure",
+    "docker",
+    "ai-assisted-qa"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^26.6.11",
+    "allure-playwright": "^3.15.0",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-playwright": "^2.12.2",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

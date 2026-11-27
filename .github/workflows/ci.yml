@@ -1,0 +1,57 @@
+name: QA Quality Gates CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-gates:
+    name: Static Quality Gates & Traceability
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/check-control-plane.sh
+      - run: npm run lint:all
+      - run: python3 scripts/coverage-report.py
+
+  e2e-and-api:
+    name: Playwright UI & API Suite
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run detect:flaky
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            playwright-report/
+            allure-results/
+            test-results/run-stats.json
+
+  docker-e2e:
+    name: Docker Compose E2E Verification
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run SUT and Playwright suite in Docker
+        run: docker compose up --build --abort-on-container-exit --exit-code-from tests
+      - name: Tear down containers
+        if: always()
+        run: docker compose down -v
